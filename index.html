@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ratssaal-Planer Burg Mylau</title>
-<meta name="claude:search" content="Maßstäblicher Grundriss des Ratssaals der Burg Mylau von oben. Tische, Stühle, Bänke und der Flügel lassen sich mit Maus oder Finger verschieben, drehen, vervielfältigen und in den Maßen ändern; Abstände lassen sich messen und Aufstellungen speichern. Eine 3D-Ansicht zeigt den Saal mit Treppenhaus und Küche zum Drehen mit dem Finger. Schlichter Bauzeichnungs-Stil mit Maßketten. Auch: Saalplan, Bestuhlungsplan, Raumplaner, Sitzordnung.">
+<meta name="claude:search" content="Maßstäblicher Grundriss des Ratssaals der Burg Mylau von oben. Tische, Stühle, Bänke und der Flügel lassen sich mit Maus oder Finger verschieben, drehen, vervielfältigen und in den Maßen ändern; Abstände lassen sich messen und Aufstellungen speichern. Der Plan zeigt auch Treppenhaus und Küche, und eine 3D-Ansicht lässt einen durch den eingerichteten Saal laufen. Schlichter Bauzeichnungs-Stil mit Maßketten. Auch: Saalplan, Bestuhlungsplan, Raumplaner, Sitzordnung.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Vollkorn:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -58,14 +58,14 @@ body.ansicht3d .nur2{display:none}
 </style>
 <div id="leiste" role="toolbar" aria-label="Werkzeuge">
   <button id="k-plan" type="button" aria-pressed="true">Plan</button>
-  <button id="k-3d" type="button" aria-pressed="false">3D</button>
-  <span class="trenn"></span>
-  <button id="k-zurueck" type="button" disabled>Rückgängig</button>
-  <button id="k-vor" type="button" disabled>Wiederholen</button>
-  <span class="trenn"></span>
-  <button id="k-ganz" type="button">Ganzer Saal</button>
-  <button id="k-plus" class="eng" type="button" aria-label="Vergrößern">+</button>
-  <button id="k-minus" class="eng" type="button" aria-label="Verkleinern">−</button>
+  <button id="k-3d" type="button" aria-pressed="false">3D zum Laufen</button>
+  <span class="trenn nur2"></span>
+  <button id="k-zurueck" class="nur2" type="button" disabled>Rückgängig</button>
+  <button id="k-vor" class="nur2" type="button" disabled>Wiederholen</button>
+  <span class="trenn nur2"></span>
+  <button id="k-ganz" class="nur2" type="button">Alles zeigen</button>
+  <button id="k-plus" class="eng nur2" type="button" aria-label="Vergrößern">+</button>
+  <button id="k-minus" class="eng nur2" type="button" aria-label="Verkleinern">−</button>
   <span class="trenn nur2"></span>
   <button id="k-raster" class="nur2" type="button" aria-pressed="true" title="Verschieben in 5-cm-Schritten, Drehen in 15°-Schritten">Einrasten</button>
   <button id="k-masse" class="nur2" type="button" aria-pressed="true">Maße</button>
@@ -79,9 +79,8 @@ body.ansicht3d .nur2{display:none}
 #mitte{flex:1;display:grid;grid-template-columns:minmax(0,1fr);min-height:0}
 #plan{position:relative;height:64vh;height:64svh;min-height:320px;border-bottom:1px solid var(--linie)}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}
-#c3{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#orte3{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px)}
-#orte3 button{min-height:36px;padding:6px 10px}
+#f3{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#2a1511}
+body.ansicht3d #plan{height:84vh;height:84svh}
 #seite{padding:4px 18px 28px;display:flex;flex-direction:column}
 #seite section{padding:16px 0;border-bottom:1px solid var(--linie);display:flex;flex-direction:column;gap:10px}
 #seite section:last-child{border-bottom:0}
@@ -106,6 +105,7 @@ input[type=text]{width:100%;background:var(--papier);border:1px solid var(--lini
 #liste .name small{display:block;color:var(--leise);font-size:12.5px}
 #kopie{width:100%;min-height:120px;background:var(--papier);color:var(--tinte);border:1px solid var(--linie);border-radius:3px;padding:8px;font:13px/1.4 var(--text)}
 @media (min-width:900px){
+  body.ansicht3d #plan{height:auto}
   #app{height:100%}
   #mitte{grid-template-columns:minmax(0,1fr) 348px}
   #plan{height:auto;border-bottom:0;border-right:1px solid var(--linie)}
@@ -115,13 +115,7 @@ input[type=text]{width:100%;background:var(--papier);border:1px solid var(--lini
 <main id="mitte">
   <div id="plan">
     <canvas id="c" tabindex="0" role="application" aria-label="Grundriss des Ratssaals mit verschiebbaren Möbeln. Pfeiltasten verschieben die Auswahl, R dreht sie."></canvas>
-    <canvas id="c3" hidden aria-label="Ratssaal mit Treppenhaus und Küche in 3D. Mit einem Finger drehen, mit zwei Fingern zoomen und schieben."></canvas>
-    <div id="orte3" hidden role="group" aria-label="Blickpunkt">
-      <button type="button" data-ort="saal">Saal</button>
-      <button type="button" data-ort="oben">Von oben</button>
-      <button type="button" data-ort="treppe">Treppenhaus</button>
-      <button type="button" data-ort="kueche">Küche</button>
-    </div>
+    <iframe id="f3" hidden title="Ratssaal in 3D zum Begehen" allow="fullscreen"></iframe>
   </div>
 
   <aside id="seite">
@@ -189,7 +183,7 @@ input[type=text]{width:100%;background:var(--papier);border:1px solid var(--lini
       <h2>Woher die Maße stammen</h2>
       <p>Wände, Türen, Fenster und Säulen folgen deinem Grundriss mit den Lasermaßen: 11,15 m, 11,59 m, 12,85 m und 11,23 m Wandlänge, Säulen 32 × 32 cm. Die Tafel misst 5,63 × 1,54 m.</p>
       <p>Die Lage der übrigen Möbel ist aus der Skizze abgelesen und kann um einige Zentimeter abweichen. Neue Möbel haben übliche Maße, keine gemessenen.</p>
-      <p>In der 3D-Ansicht sind vom Treppenhaus nur die beiden Geländer gemessen (2,17 m und 4,50 m). Der Rest des Treppenhauses und die Küche sind nach Fotos geschätzt.</p>
+      <p>Vom Treppenhaus sind nur die beiden Geländer gemessen (2,17 m und 4,50 m). Der Rest des Treppenhauses und die Küche mit ihrer Einrichtung sind nach Fotos geschätzt.</p>
     </section>
   </aside>
 </main>
@@ -214,14 +208,19 @@ const PFEILER=[[1.19,.06],[xl(11.2),untenY(1.37)-.06],[9.95,.05],[xr(11.5),unten
 const HEIZ=[[.45,.12],[10.62,.12],[-.35,untenY(-.35)-.12],[10.75,untenY(10.75)-.12]];
 /* Wände: Dicke t, Abstand der Maßkette md, Öffnungen mit Abstand s vom Wandanfang und Breite w */
 const WAENDE=[
-  {a:A,b:B,t:.5,md:2.15,mass:'11,15 m',oe:[{s:2.97,w:1.24,art:'doppel',auf:1,text:'Eingang vom Treppenhaus',td:1.4},{s:8.36,w:1.0,art:'tuer',auf:1,text:'Tür',td:1.75}]},
+  {a:A,b:B,t:.5,md:8.95,mass:'11,15 m',oe:[{s:2.97,w:1.24,art:'doppel',auf:1},{s:8.36,w:1.0,art:'tuer',auf:1}]},
   {a:B,b:C,t:.65,md:1.15,mass:'11,59 m',seite:'Hofseite',oe:[[1.35,1.16],[3.91,1.21],[6.17,1.17],[8.19,1.17]].map(([s,w])=>({s,w,art:'fenster'}))},
   {a:C,b:D,t:.65,md:1.7,mass:'12,85 m',oe:[{s:6.0,w:.82,art:'tuer',auf:-1,text:'zur Wendeltreppe',td:.98}]},
   {a:D,b:A,t:.65,md:1.15,mass:'11,23 m',seite:'Talseite',oe:[[.37,1.14],[1.91,1.14],[4.17,1.25],[5.77,1.14],[8.07,1.14],[9.62,1.14]].map(([s,w])=>({s,w,art:'fenster',hoch:s===4.17}))}
 ];
 WAENDE.forEach(W=>{const dx=W.b[0]-W.a[0],dy=W.b[1]-W.a[1],L=Math.hypot(dx,dy);W.L=L;W.u=[dx/L,dy/L];let n=[W.u[1],-W.u[0]];
   const m=[(W.a[0]+W.b[0])/2-MITTE[0],(W.a[1]+W.b[1])/2-MITTE[1]];if(n[0]*m[0]+n[1]*m[1]<0)n=[-n[0],-n[1]];W.n=n});
-const SICHT={x0:-3.3,y0:-2.8,x1:13.05,y1:13.9};
+const SICHT={x0:-3.3,y0:-9.75,x1:13.05,y1:13.9};
+/* Nebenräume nördlich der Eingangswand. Gemessen sind nur die zwei Geländer im Treppenhaus; alles andere ist nach Fotos geschätzt. */
+const TH={x0:0,x1:7,y0:-8,y1:-.5}, KU={x0:7.3,x1:11.15,y0:-5.6,y1:-.5};
+const rechteck=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+const KFEST=[{n:'Küchenzeile',p:rechteck(7.35,-5.6,11.12,-4.98)},{n:'Schrank',p:rechteck(7.3,-3.25,7.77,-2.25)},{n:'Schrank',p:rechteck(7.3,-4.3,7.77,-3.3)},
+  {n:'Klapptische',p:rechteck(7.4,-2.1,8.2,-.52)},{n:'Stühle',p:rechteck(10.42,-4.95,11.02,-.72)}];
 
 /* ================= Möbelarten ================= */
 const FL=[[-.5,.5],[.5,.5],[.5,.052],[.276,-.232],[.033,-.5],[-.5,-.5]];   /* Umriss des Flügels, auf Breite × Länge gestreckt */
@@ -237,7 +236,6 @@ const VORLAGEN=[
   {t:'rund',w:.7,l:.7,n:'Stehtisch',info:'Durchmesser 0,70 m'},
   {t:'frei',w:1,l:1,n:'Platzhalter',info:'frei beschriftbar, 1 × 1 m'}
 ];
-window.RATSSAAL={A,B,C,D,WAENDE,SAEULEN,ZA,ZB,xl,xr,untenY,linksX,rechtsX,FL};
 const SITZ=t=>t==='stuhl'||t==='sessel';
 const TISCH=t=>t==='tisch'||t==='rund';
 
@@ -262,7 +260,8 @@ function ueberlappt(P,Q,tol){for(const X of[P,Q])for(let i=0;i<X.length;i++){con
     let p0=1e9,p1=-1e9,q0=1e9,q1=-1e9;for(const p of P){const d=p[0]*nx+p[1]*ny;if(d<p0)p0=d;if(d>p1)p1=d}for(const p of Q){const d=p[0]*nx+p[1]*ny;if(d<q0)q0=d;if(d>q1)q1=d}
     if(Math.min(p1,q1)-Math.max(p0,q0)<tol)return false}return true}
 function imRaum(p,tol){for(const W of WAENDE){if((p[0]-W.a[0])*W.n[0]+(p[1]-W.a[1])*W.n[1]>tol)return false}return true}
-const SOCKEL=SAEULEN.map(([x,y])=>[[x-.21,y-.21],[x+.21,y-.21],[x+.21,y+.21],[x-.21,y+.21]]);
+const inKueche=(p,tol)=>p[0]>=KU.x0-tol&&p[0]<=KU.x1+tol&&p[1]>=KU.y0-tol&&p[1]<=KU.y1+tol;
+const SOCKEL=SAEULEN.map(([x,y])=>[[x-.21,y-.21],[x+.21,y-.21],[x+.21,y+.21],[x-.21,y+.21]]).concat(KFEST.map(k=>k.p));
 
 /* ================= Bestand nach der Skizze ================= */
 function bestand(){const m=[];let i=0;
@@ -291,7 +290,7 @@ let raster=true, masse=true, mehrfach=false, messen=false;
 let messungen=[], messOffen=null;
 const c=$('c'), plan=$('plan');
 let W=300,H=300,dpr=1, view={s:30,ox:0,oy:0}, eingepasst=true, griff=null;
-let drei=null, ansicht='plan';
+let ansicht='plan';
 
 const gueltig=m=>m&&typeof m.id==='string'&&ARTNAME[m.t]&&[m.x,m.y,m.w,m.l,m.a].every(Number.isFinite)&&m.w>0&&m.l>0;
 const sauber=L=>Array.isArray(L)?L.filter(gueltig).map(m=>({id:m.id,t:m.t,x:m.x,y:m.y,w:m.w,l:m.l,a:m.a,n:String(m.n||ARTNAME[m.t]).slice(0,40),f:!!m.f,...(m.tuch?{tuch:1}:{}),...(m.alt?{alt:1}:{})})):null;
@@ -299,11 +298,11 @@ const sauber=L=>Array.isArray(L)?L.filter(gueltig).map(m=>({id:m.id,t:m.t,x:m.x,
 function sichern(){try{localStorage.setItem(LS,JSON.stringify({v:1,moebel}))}catch(e){}}
 function merke(){const s=JSON.stringify(moebel);if(hist[hi]!==s){hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>150)hist.shift();hi=hist.length-1}sichern();nachAenderung()}
 function schritt(d){const n=hi+d;if(n<0||n>=hist.length)return;hi=n;moebel=JSON.parse(hist[hi]);sel=new Set([...sel].filter(id=>moebel.some(m=>m.id===id)));sichern();nachAenderung();feld()}
-function nachAenderung(){if(drei&&ansicht==='3d')drei.moebel(moebel);pruefe();zaehle();$('k-zurueck').disabled=hi<=0;$('k-vor').disabled=hi>=hist.length-1;male()}
+function nachAenderung(){pruefe();zaehle();$('k-zurueck').disabled=hi<=0;$('k-vor').disabled=hi>=hist.length-1;male()}
 
 function pruefe(){konflikt=new Set();const P=moebel.map(ecken);
   for(let i=0;i<moebel.length;i++){const m=moebel[i];
-    if(P[i].some(p=>!imRaum(p,.012)))konflikt.add(m.id);
+    if(!P[i].every(p=>imRaum(p,.012))&&!P[i].every(p=>inKueche(p,.012)))konflikt.add(m.id);
     for(const S of SOCKEL)if(ueberlappt(P[i],S,.012)){konflikt.add(m.id);break}
     for(let j=i+1;j<moebel.length;j++){const o=moebel[j];if((SITZ(m.t)&&TISCH(o.t))||(SITZ(o.t)&&TISCH(m.t)))continue;
       if(Math.hypot(m.x-o.x,m.y-o.y)>(Math.hypot(m.w,m.l)+Math.hypot(o.w,o.l))/2)continue;
@@ -316,16 +315,16 @@ const zuW=(x,y)=>[(x-view.ox)/view.s,(y-view.oy)/view.s];
 function einpassen(){const bw=SICHT.x1-SICHT.x0,bh=SICHT.y1-SICHT.y0;const s=Math.min(W/bw,H/bh);view={s,ox:(W-bw*s)/2-SICHT.x0*s,oy:(H-bh*s)/2-SICHT.y0*s};eingepasst=true}
 function passS(){return Math.min(W/(SICHT.x1-SICHT.x0),H/(SICHT.y1-SICHT.y0))}
 function zoom(f,x,y){const s=Math.max(passS()*.6,Math.min(420,view.s*f));const w=zuW(x,y);view={s,ox:x-w[0]*s,oy:y-w[1]*s};eingepasst=false;male()}
-function groesse(){const r=plan.getBoundingClientRect();W=Math.max(50,r.width);H=Math.max(50,r.height);dpr=Math.min(3,window.devicePixelRatio||1);c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);if(eingepasst)einpassen();male();if(drei)drei.groesse()}
+function groesse(){const r=plan.getBoundingClientRect();W=Math.max(50,r.width);H=Math.max(50,r.height);dpr=Math.min(3,window.devicePixelRatio||1);c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);if(eingepasst)einpassen();male()}
 
 /* ================= Farben des Plans ================= */
 const PLAN={
   hell:{papier:'#e4e8eb',boden:'#efe6d0',raster:'rgba(96,78,42,.13)',decke:'rgba(96,78,42,.42)',wand:'#39434d',sockel:'#9aa3ab',glas:'#a9cfe2',tinte:'#1b232b',leise:'#56626e',
     holz:'#c39a5f',holzRand:'#6d4e25',tuch:'#5b7f63',bank:'#d6b684',stuhl:'#33404b',lehne:'#11181f',sessel:'#8c4a3f',fluegel:'#1a1d21',taste:'#f1efe8',uhr:'#6d4e25',frei:'rgba(28,79,125,.10)',
-    akzent:'#1c4f7d',warn:'#b8430a',schild:'rgba(239,230,208,.82)'},
+    akzent:'#1c4f7d',warn:'#b8430a',schild:'rgba(239,230,208,.82)',fliese:'#dcd8cd',stufe:'#c2beb2',gelb:'#e2a614',buche:'#d9b784',gel:'#2f5a43',klapp:'#f3f1ea'},
   dunkel:{papier:'#13171b',boden:'#2c2a24',raster:'rgba(230,214,170,.10)',decke:'rgba(230,214,170,.38)',wand:'#b3bcc4',sockel:'#5c6670',glas:'#3f7896',tinte:'#e5e9ed',leise:'#9aa6b1',
     holz:'#a67c45',holzRand:'#e2c18d',tuch:'#3f6349',bank:'#8a6a3c',stuhl:'#c8d1d9',lehne:'#f3f5f7',sessel:'#b0655a',fluegel:'#0c0e10',taste:'#e8e6de',uhr:'#c39a5f',frei:'rgba(116,180,232,.14)',
-    akzent:'#74b4e8',warn:'#fb9a4b',schild:'rgba(44,42,36,.85)'}
+    akzent:'#74b4e8',warn:'#fb9a4b',schild:'rgba(44,42,36,.85)',fliese:'#3b3a37',stufe:'#575550',gelb:'#b98a16',buche:'#8a6a3c',gel:'#6fb08c',klapp:'#d9d6cd'}
 };
 const dunkel=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 const SCHRIFT='"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif';
@@ -347,6 +346,27 @@ function zeichne(o){const{ctx,v,W,H,dpr,F}=o,rein=!!o.rein;
   ctx.setLineDash([px(7),px(5)]);ctx.strokeStyle=F.decke;ctx.beginPath();ctx.moveTo(xl(0),0);ctx.lineTo(xl(11.7),11.7);ctx.moveTo(xr(0),0);ctx.lineTo(xr(ZA),ZA);ctx.lineTo(rechtsX(ZA),ZA);ctx.moveTo(rechtsX(ZB),ZB);ctx.lineTo(xr(ZB),ZB);ctx.lineTo(xr(11.7),11.7);ctx.stroke();ctx.setLineDash([]);ctx.restore();
   if(masse){const k={g:10.5,f:F.leise,w:-Math.PI/2};text('Decke 2,95 m',.28,5.6,k);text('Decke 5,58 m',3.15,5.6,k);text('Decke 2,95 m',10.62,1.95,k);text('Decke 2,95 m',10.7,9.2,k)}
 
+  /* Treppenhaus und Küche */
+  {const R=(x0,y0,x1,y1,f)=>{ctx.fillStyle=f;ctx.fillRect(x0,y0,x1-x0,y1-y0)},L=(x0,y0,x1,y1)=>{ctx.moveTo(x0,y0);ctx.lineTo(x1,y1)};
+    R(TH.x0,TH.y0,TH.x1,TH.y1,F.fliese);R(2.1,-8,7,-6.2,F.stufe);R(4.4,-6.2,7,-2.4,F.stufe);R(2.1,-6.2,4.3,-2.4,F.stufe);
+    ctx.strokeStyle=F.leise;ctx.lineWidth=px(1);ctx.beginPath();const dz=3.8/13;for(let i=0;i<=13;i++){L(4.4,-2.4-i*dz,7,-2.4-i*dz);L(2.1,-6.2+i*dz,4.3,-6.2+i*dz)}L(4.3,-6.2,4.3,-2.4);L(4.4,-6.2,4.4,-2.4);L(2.1,-6.2,7,-6.2);ctx.stroke();
+    /* Laufrichtung abwärts */
+    ctx.strokeStyle=F.tinte;ctx.lineWidth=px(1.3);ctx.beginPath();L(5.7,-2.6,5.7,-7.1);L(5.7,-7.1,3.2,-7.1);L(3.2,-7.1,3.2,-2.9);L(3.2,-2.9,3.02,-3.25);L(3.2,-2.9,3.38,-3.25);ctx.stroke();ctx.fillStyle=F.tinte;ctx.beginPath();ctx.arc(5.7,-2.6,px(3),0,2*Math.PI);ctx.fill();
+    /* Geländer (gemessen) */
+    ctx.strokeStyle=F.gel;ctx.lineWidth=px(3);ctx.beginPath();L(2.1,-6.9,2.1,-2.4);L(2.1,-2.4,4.27,-2.4);ctx.stroke();
+    R(KU.x0,KU.y0,KU.x1,KU.y1,F.boden);
+    ctx.lineWidth=px(1);ctx.strokeStyle=F.holzRand;
+    const kz=KFEST[0].p;R(kz[0][0],kz[0][1],kz[2][0],kz[2][1],F.gelb);ctx.strokeRect(kz[0][0],kz[0][1],kz[2][0]-kz[0][0],kz[2][1]-kz[0][1]);ctx.beginPath();for(const x of[7.95,8.5,9.5,10.1,10.7])L(x,kz[0][1],x,kz[2][1]);ctx.stroke();
+    ctx.fillStyle=F.lehne;ctx.fillRect(9.55,-5.5,.5,.42);ctx.fillStyle=F.sockel;ctx.fillRect(10.16,-5.48,.46,.36);
+    for(const k of KFEST.slice(1,3)){const q=k.p;R(q[0][0],q[0][1],q[2][0],q[2][1],F.buche);ctx.strokeRect(q[0][0],q[0][1],q[2][0]-q[0][0],q[2][1]-q[0][1])}
+    {const q=KFEST[3].p;R(q[0][0],q[0][1],q[2][0],q[2][1],F.klapp);ctx.strokeStyle=F.leise;ctx.strokeRect(q[0][0],q[0][1],q[2][0]-q[0][0],q[2][1]-q[0][1]);ctx.beginPath();for(let i=1;i<9;i++)L(q[0][0]+i*.088,q[0][1],q[0][0]+i*.088,q[2][1]);ctx.stroke()}
+    for(let k=0;k<7;k++){ctx.fillStyle=F.stuhl;rr(10.47,-1.25-k*.6,.5,.5,.07);ctx.fill();ctx.fillStyle=F.lehne;rr(10.89,-1.25-k*.6,.08,.5,.03);ctx.fill()}
+    /* Wände der Nebenräume, Fenster */
+    ctx.fillStyle=F.wand;ctx.fillRect(-.65,-8.4,.65,7.9);ctx.fillRect(-.65,-8.4,7.95,.4);ctx.fillRect(7,-8,.3,7.5);ctx.fillRect(7.3,-6,4.35,.4);ctx.fillRect(11.15,-6,.5,5.5);
+    ctx.fillStyle=F.glas;for(let i=0;i<5;i++)ctx.fillRect(-.65,-.5-(.75+i*1.42)-.52,.65,.52);for(const s of[.55,2.0,3.45])ctx.fillRect(11.15,-5.6+s,.5,1.1);ctx.fillRect(3.0,-8.4,1.05,.4);
+    ctx.fillStyle=F.fliese;ctx.fillRect(.1,-8.4,.88,.4);
+    if(masse){text('Treppenhaus',1.05,-5.2,{g:12,fett:1,w:-Math.PI/2});text('Geländer gemessen, Rest geschätzt',.45,-5.2,{g:10,f:F.leise,w:-Math.PI/2});
+      text('Küche',9.1,-3.45,{g:12,fett:1});text('geschätzt',9.1,-2.95,{g:10,f:F.leise});text('Küchenzeile',8.45,-5.29,{g:9.5,f:'#2a2113'});text('ab',5.95,-4.3,{g:10,f:F.leise})}}
   /* Wände mit Öffnungen */
   WAENDE.forEach((Wd,i)=>{const{a,b,u,n,t}=Wd,e0=WAENDE[(i+3)%4].t,e1=WAENDE[(i+1)%4].t;ctx.fillStyle=F.wand;pfad([a,b,[b[0]+u[0]*e1+n[0]*t,b[1]+u[1]*e1+n[1]*t],[a[0]-u[0]*e0+n[0]*t,a[1]-u[1]*e0+n[1]*t]]);ctx.fill()});
   for(const Wd of WAENDE){const{a,u,n,t}=Wd;for(const O of Wd.oe){const p1=[a[0]+u[0]*O.s,a[1]+u[1]*O.s],p2=[a[0]+u[0]*(O.s+O.w),a[1]+u[1]*(O.s+O.w)],q1=[p1[0]+n[0]*t,p1[1]+n[1]*t],q2=[p2[0]+n[0]*t,p2[1]+n[1]*t];
@@ -500,34 +520,27 @@ VORLAGEN.forEach(V=>{const b=document.createElement('button');b.type='button';b.
 const TIPP={normal:'Möbel ziehen, um sie zu verschieben. Der runde Griff dreht. Ein Doppeltipp auf einen Tisch wählt seine Stühle mit aus.',
   mehr:'Möbel nacheinander antippen oder auf freier Fläche einen Rahmen aufziehen. Danach die Auswahl gemeinsam ziehen.',
   mess:'Zwei Punkte antippen oder von Punkt zu Punkt ziehen. Ecken und Kanten von Wänden und Möbeln werden gefangen.',
-  drei:'Mit einem Finger drehen, mit zwei Fingern zoomen und schieben. Möbel stellst du im Plan um; hier siehst du das Ergebnis.',
-  laedt:'Die 3D-Ansicht wird geladen …',
-  fehlt:'Die 3D-Ansicht ließ sich nicht laden. Prüfe die Internetverbindung und tippe noch einmal auf 3D.'};
+  drei:'Tippe auf eine Stelle, dann läufst du hin. Ziehen zum Umsehen. Unten springst du in die Küche und ins Treppenhaus. Möbel stellst du im Plan um.'};
 function modus(){$('k-mehr').setAttribute('aria-pressed',mehrfach);$('k-mess').setAttribute('aria-pressed',messen);$('tipp').textContent=ansicht==='3d'?TIPP.drei:messen?TIPP.mess:mehrfach?TIPP.mehr:TIPP.normal;c.style.cursor=messen?'crosshair':'grab';male()}
 function messKnopf(){$('k-messweg').hidden=!messungen.length}
 $('k-zurueck').onclick=()=>schritt(-1);$('k-vor').onclick=()=>schritt(1);
-$('k-ganz').onclick=()=>{if(ansicht==='3d'&&drei)drei.ort('saal');else{einpassen();male()}};
-$('k-plus').onclick=()=>ansicht==='3d'&&drei?drei.zoom(1.3):zoom(1.3,W/2,H/2);$('k-minus').onclick=()=>ansicht==='3d'&&drei?drei.zoom(1/1.3):zoom(1/1.3,W/2,H/2);
+$('k-ganz').onclick=()=>{einpassen();male()};$('k-plus').onclick=()=>zoom(1.3,W/2,H/2);$('k-minus').onclick=()=>zoom(1/1.3,W/2,H/2);
 $('k-raster').onclick=e=>{raster=!raster;e.currentTarget.setAttribute('aria-pressed',raster)};
 $('k-masse').onclick=e=>{masse=!masse;e.currentTarget.setAttribute('aria-pressed',masse);male()};
 $('k-mehr').onclick=()=>{mehrfach=!mehrfach;if(mehrfach)messen=false;messOffen=null;modus()};
 $('k-mess').onclick=()=>{messen=!messen;if(messen)mehrfach=false;messOffen=null;modus()};
 $('k-messweg').onclick=()=>{messungen=[];messOffen=null;messKnopf();male()};
 
-/* ================= 3D-Ansicht: wird erst beim ersten Öffnen geladen ================= */
-const c3=$('c3');
-const papier=()=>getComputedStyle(document.body).backgroundColor;
-const ladeSkript=src=>new Promise((ok,nein)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>nein(new Error(src));document.head.append(s)});
-function schalter(){$('k-plan').setAttribute('aria-pressed',ansicht==='plan');$('k-3d').setAttribute('aria-pressed',ansicht==='3d');document.body.classList.toggle('ansicht3d',ansicht==='3d');c.hidden=ansicht==='3d';c3.hidden=$('orte3').hidden=ansicht!=='3d';
+/* ================= 3D zum Laufen: eigene Seite saal3d.html im Rahmen, die Möbel gehen per Nachricht hinüber ================= */
+const f3=$('f3');let dreiStand=null;
+function schalter(){$('k-plan').setAttribute('aria-pressed',ansicht==='plan');$('k-3d').setAttribute('aria-pressed',ansicht==='3d');document.body.classList.toggle('ansicht3d',ansicht==='3d');c.hidden=ansicht==='3d';f3.hidden=ansicht!=='3d';
   try{history.replaceState(null,'',ansicht==='3d'?'#3d':location.pathname+location.search)}catch(e){}}
-function zeigePlan(){ansicht='plan';schalter();modus();groesse()}
-async function zeige3d(){if(ansicht==='3d')return;ansicht='3d';messen=mehrfach=false;messOffen=null;schalter();modus();$('tipp').textContent=TIPP.laedt;
-  try{if(!window.THREE)await ladeSkript('https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js');if(!window.Ratssaal3D)await ladeSkript('drei.js');
-    if(!window.Ratssaal3D||!window.Ratssaal3D.start(c3,{farbe:papier()}))throw new Error('3d');
-    drei=window.Ratssaal3D;if(ansicht!=='3d')return;drei.hintergrund(papier());drei.moebel(moebel);drei.groesse();modus()}
-  catch(e){zeigePlan();$('tipp').textContent=TIPP.fehlt}}
+function zeigePlan(){if(ansicht==='plan')return;ansicht='plan';schalter();modus();groesse()}
+function zeige3d(){if(ansicht==='3d')return;ansicht='3d';messen=mehrfach=false;messOffen=null;schalter();modus();
+  const stand=JSON.stringify(moebel);if(stand!==dreiStand){dreiStand=stand;f3.src='saal3d.html'}
+  try{f3.focus()}catch(e){}}
+addEventListener('message',e=>{const d=e.data;if(e.source===f3.contentWindow&&d&&d.typ==='ratssaal3d-bereit')f3.contentWindow.postMessage({typ:'ratssaal3d-moebel',moebel:JSON.parse(dreiStand||'[]')},'*')});
 $('k-plan').onclick=zeigePlan;$('k-3d').onclick=zeige3d;
-$('orte3').addEventListener('click',e=>{const o=e.target.closest('button[data-ort]');if(o&&drei)drei.ort(o.dataset.ort)});
 addEventListener('hashchange',()=>{if(location.hash==='#3d')zeige3d();else if(ansicht==='3d')zeigePlan()});
 
 /* ================= Tastatur ================= */
@@ -553,10 +566,10 @@ function listeZeigen(){const ul=$('liste');ul.textContent='';
     if(weg){const x=document.createElement('button');x.type='button';x.className='weg';const frage=loeschFrage===weg.id;x.textContent=frage?'Wirklich löschen':'Löschen';x.onclick=()=>{if(frage){loeschFrage=null;weg.tun()}else{loeschFrage=weg.id;listeZeigen()}};li.append(x);
       if(frage){const n=document.createElement('button');n.type='button';n.textContent='Behalten';n.onclick=()=>{loeschFrage=null;listeZeigen()};li.append(n)}}
     ul.append(li)};
-  zeile('Bestand nach Skizze','Tafel mit 18 Stühlen, Tisch am Wappen, Sitzgruppe, Flügel',()=>lade(bestand(),'Bestand nach Skizze'));
+  zeile('Bestand nach Skizze und Fotos','Tafel mit 18 Stühlen, Tisch am Wappen, Sitzgruppe, Flügel',()=>lade(bestand(),'Bestand'));
   const L=(db?wolke:lokal).slice().sort((a,b)=>(b.zeit||0)-(a.zeit||0));
   for(const a of L)zeile(a.name,(a.moebel.filter(m=>m.t==='stuhl').length)+' Stühle, gespeichert '+zeit(a.zeit),()=>lade(a.moebel,a.name),{id:a.id,tun:()=>loesche(a)})}
-function lade(L,name){const s=sauber(L);if(!s)return;moebel=s.map(m=>({...m}));sel.clear();$('s-name').value=name==='Bestand nach Skizze'?'':name;merke();feld();$('s-status').textContent='„'+name+'“ ist geladen. Mit Rückgängig kommst du zum vorigen Stand zurück.'}
+function lade(L,name){const s=sauber(L);if(!s)return;moebel=s.map(m=>({...m}));sel.clear();$('s-name').value=name==='Bestand'?'':name;merke();feld();$('s-status').textContent='„'+name+'“ ist geladen. Mit Rückgängig kommst du zum vorigen Stand zurück.'}
 async function speichere(){const name=$('s-name').value.trim().slice(0,50);if(!name){$('s-status').textContent='Gib der Aufstellung zuerst einen Namen.';$('s-name').focus();return}
   const L=db?wolke:lokal,alt=L.find(a=>a.name===name),eintrag={id:alt?alt.id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,zeit:Date.now(),moebel:sauber(moebel)};
   if(db){if(!wolkeDa){$('s-status').textContent='Der Speicher antwortet noch nicht. Versuche es gleich noch einmal.';return}
@@ -590,9 +603,8 @@ $('k-bild').onclick=async()=>{if(!dl)return;const s=$('w-status');s.hidden=false
 function start(d){let L=sauber(d&&d.moebel);if(!L){try{const g=JSON.parse(localStorage.getItem(LS)||'null');L=sauber(g&&g.moebel)}catch(e){}}
   moebel=L&&L.length?L:bestand();hist=[];hi=-1;merke();feld();modus()}
 new ResizeObserver(groesse).observe(plan);groesse();
-const thema=()=>{male();if(drei)drei.hintergrund(papier())};
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',thema);
-new MutationObserver(thema).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',male);
+new MutationObserver(male).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(male);
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({moebel}));

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Ratssaal Burg Mylau zum Begehen</title>
+<meta name="claude:search" content="Begehbare 3D-Ansicht des Ratssaals der Burg Mylau mit Treppenhaus und Küche. Die Möbel stehen so, wie sie im Ratssaal-Planer gestellt wurden. Man tippt auf eine Stelle und läuft hin, zieht zum Umsehen oder schaut von oben in den Saal. Virtueller Rundgang, 3D-Tour.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--holz:#2a1511;--sand:#c98672;--gold:#e8b64c;--hell:#f7ecd6}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--holz);color:var(--hell);font:500 16px/1.4 "Alegreya Sans",sans-serif;overflow:hidden;display:flex;flex-direction:column}
+#buehne{position:relative;flex:1;min-height:0;background:#aebdc9}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}
+h1{font:600 clamp(22px,4vw,34px)/1 "Grenze Gotisch",serif;margin:0;color:var(--hell)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#kopf{position:absolute;left:0;top:0;padding:14px 18px 12px;background:var(--holz);border-bottom-right-radius:14px;max-width:min(78%,420px);pointer-events:none}
+#kopf p{margin:4px 0 0;font-size:15px}
+#leiste{background:var(--holz);padding:10px max(12px,env(safe-area-inset-left)) 12px}
+#orte{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:8px}
+#orte button{flex:none;background:#48261d;padding:0 14px;border-radius:8px}
+#orte button[aria-pressed=true]{background:var(--gold);color:#2a1511;font-weight:700}
+#werk{display:flex;gap:6px;flex-wrap:wrap}
+#werk a{color:var(--hell);font-size:13px;align-self:center;margin-left:auto}
+#werk button{background:none;border:1.5px solid #7d5040;border-radius:8px;padding:0 13px}
+#werk button[aria-pressed=true]{background:var(--sand);border-color:var(--sand);color:#2a1511;font-weight:700}
+#tueren{position:absolute;left:50%;top:84%;transform:translate(-50%,-50%);display:grid;gap:10px;justify-items:stretch;z-index:3;width:max-content;max-width:94%}#tueren[hidden]{display:none}#tueren button{background:var(--gold);color:#2a1511;font-weight:700;font-size:clamp(24px,4vw,34px);padding:18px 34px;border-radius:16px;border:4px solid #2a1511;white-space:nowrap}#tueren #rs{background:var(--hell);font-size:20px;padding:10px 24px}
+#pad{position:absolute;right:14px;bottom:14px;display:grid;grid-template-columns:repeat(3,62px);gap:6px}
+#pad button{height:62px;background:rgba(42,21,17,.86);border-radius:10px;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad svg{width:24px;height:24px;fill:none;stroke:var(--hell);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#pad .o{grid-column:2}#pad .l{grid-column:1}
+#buehne #karte{inset:12px 12px auto auto;width:130px;height:130px;background:rgba(42,21,17,.86);border-radius:12px;padding:2px;cursor:default;pointer-events:none}
+#hin{position:absolute;left:14px;bottom:14px;max-width:min(56%,360px);background:rgba(42,21,17,.86);padding:9px 13px;border-radius:10px;font-size:15px;margin:0}
+.m{position:absolute;left:0;top:0;white-space:nowrap;font-size:14px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--gold);color:#2a1511;pointer-events:none;will-change:transform}
+.m.s{background:#e9ded0;color:#4a2a20}
+#lade{position:absolute;inset:0;background:var(--holz);display:grid;place-content:center;gap:14px;padding:24px;text-align:center}
+#lade div{height:8px;border-radius:4px;background:#5a3226;overflow:hidden}#lade i{display:block;height:100%;width:8%;background:var(--gold)}
+[hidden]{display:none!important}
+body.test #kopf,body.test #hin,body.test #pad,body.test #tueren,body.test #leiste,body.test #karte{display:none!important}
+@media(max-width:560px){#kopf p{font-size:14px}#kopf{max-width:62%}#buehne #karte{width:104px;height:104px}#pad{grid-template-columns:repeat(3,56px)}#pad button{height:56px}#hin{max-width:44%;font-size:13px;padding:7px 10px}}
+</style></head><body>
+<main id="buehne"><canvas id="c" tabindex="0" aria-label="3D-Ansicht des Ratssaals. Ziehen zum Umsehen, Pfeiltasten zum Laufen."></canvas>
+<header id="kopf"><h1>Ratssaal</h1><p id="ort"></p></header><div id="mm"></div>
+<canvas id="karte" width="260" height="260" hidden role="img" aria-label="Übersichtskarte mit deinem Standort"></canvas><p id="hin"></p>
+<div id="tueren"><button id="rein">In den Saal gehen</button></div>
+<div id="pad" hidden>
+<button class="o" data-k="w" aria-label="Vorwärts"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+<button class="l" data-k="a" aria-label="Nach links drehen"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button data-k="s" aria-label="Rückwärts"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+<button data-k="d" aria-label="Nach rechts drehen"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div id="lade" style="z-index:5"><h1>Ratssaal</h1><span id="lt">Der Saal wird aufgebaut</span><div><i id="lb"></i></div></div></main>
+<nav id="leiste"><div id="orte"></div><div id="werk">
+<button id="wd" aria-pressed="false">Decke ab</button><button id="wm" aria-pressed="false">Maße zeigen</button><button id="wt" aria-pressed="false">Selbst messen</button></div></nav>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="saal3d-bilder.js"></script><script src="saal3d-modell.js"></script><script src="saal3d-app.js"></script></body></html>

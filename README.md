@@ -16,16 +16,20 @@ Systemschriften verwendet.
 - „Messen“ misst Abstände; Ecken und Kanten werden gefangen.
 - Pfeiltasten verschieben die Auswahl um 5 cm (mit Umschalt 50 cm), `R` dreht um 15°.
 
-## 3D-Ansicht
+## 3D zum Laufen
 
-Der Knopf „3D“ zeigt den Saal mit den Möbeln aus dem Plan als aufgeschnittenes
-Modell, dazu das Treppenhaus und die Küche. Mit einem Finger drehen, mit zwei
-Fingern zoomen und schieben. Der Link mit `#3d` am Ende öffnet gleich die
-3D-Ansicht. Die Ansicht steckt in `drei.js` und lädt three.js erst beim ersten
-Öffnen.
+Der Knopf „3D zum Laufen“ öffnet den Saal als begehbares Modell mit den Möbeln
+aus dem Plan, dazu Treppenhaus und Küche. Auf eine Stelle tippen und man läuft
+hin, ziehen zum Umsehen; „Von oben“ nimmt die Decke ab. Der Link mit `#3d` am
+Ende öffnet gleich diese Ansicht.
+
+Die Ansicht ist eine eigene Seite (`saal3d.html` mit `saal3d-app.js`,
+`saal3d-modell.js` und `saal3d-bilder.js`) und lädt three.js von jsDelivr. Die
+Bilder an den Wänden sind Ausschnitte aus eigenen Fotos des Saals.
 
 Gemessen sind der Saal und die beiden Geländer im Treppenhaus (2,17 m und
-4,50 m). Der Rest des Treppenhauses und die Küche sind nach Fotos geschätzt.
+4,50 m). Der Rest des Treppenhauses und die Küche mit ihrer Einrichtung sind
+nach Fotos geschätzt. Das gilt auch für ihre Darstellung im 2D-Plan.
 
 ## Wo Aufstellungen gespeichert werden
 
